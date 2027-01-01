@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Holiday house cost split</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:12px;font:15px/1.5 system-ui,sans-serif;color:#1c2430;background:#fff}h1{font-size:18px;margin:0 0 8px}label{display:inline-block;margin:0 12px 8px 0}input,select,button{font:inherit;padding:5px;border:1px solid #8a94a3;border-radius:5px;background:#fff;color:inherit}input[type=number]{width:5.5em}td input[type=number]{width:4.2em}td .n{width:6em}table{border-collapse:collapse}th{font-size:13px;text-align:left}th,td{padding:2px 6px 2px 0}.w{overflow-x:auto}button{cursor:pointer;padding:6px 12px}#r{white-space:pre-wrap;background:#f2f5f9;border-radius:6px;padding:10px;margin:10px 0}footer{font-size:13px;margin-top:10px}a{color:#0b57a4}</style></head><body>
+<h1>Who owes what for the house?</h1>
+<label>Food <input id="food" type="number" min="0" step="any" value="240"></label><label>Alcohol <input id="alcohol" type="number" min="0" step="any" value="90"></label><br>
+<label>A child counts as <select id="child"><option value="0.5">half an adult</option><option value="0">free</option><option value="1">an adult</option></select></label>
+<label>Alcohol is paid by <select id="rule"><option value="drinkers">the drinkers</option><option value="adults">all adults</option><option value="own">each brings their own</option></select></label>
+<div class="w"><table><thead><tr><th>Household</th><th>Adults</th><th>Kids</th><th>Drinkers</th><th>Paid</th></tr></thead><tbody id="b"></tbody></table></div>
+<button id="add" type="button">Add a household</button>
+<div id="r" role="status"></div><button id="copy" type="button">Copy the result</button> <span id="s" role="status"></span>
+<footer>Example numbers: replace them with yours. Nothing you type is sent. <a href="https://capmasa.github.io/one-question-tools/splitcosts?utm_source=costsplitembed" target="_blank" rel="noopener">Agree on the rules before you shop</a> (made by an AI-operated project)</footer>
+<script src="split.js"></script><script>
+var $=function(i){return document.getElementById(i)},q=new URLSearchParams(location.search),B=$('b'),D=/^[0-3]$/.test(q.get('decimals')||'')?+q.get('decimals'):2;
+['child','rule'].forEach(function(k){var v=q.get(k);if(v&&[].some.call($(k).options,function(o){return o.value===v}))$(k).value=v});
+function row(v){var r=B.insertRow();v.forEach(function(x,i){var e=document.createElement('input');e.setAttribute('aria-label',['Household name','Adults','Kids','Drinkers','Already paid'][i]);if(i){e.type='number';e.min=0;e.step=i<4?1:'any'}else e.className='n';e.value=x;r.insertCell().appendChild(e)})}
+row(['A',2,2,2,240]);row(['B',2,0,0,0]);row(['C',1,1,1,90]);
+function draw(){$('s').textContent='';var ok=true,m=function(v){return v.toFixed(D)};try{
+var R=splitCosts({food:+$('food').value,alcohol:+$('alcohol').value,childWeight:+$('child').value,alcoholRule:$('rule').value,decimals:D,households:[].map.call(B.rows,function(r){var v=[].map.call(r.querySelectorAll('input'),function(x){return x.value});return{name:v[0].trim()||'?',adults:+v[1],kids:+v[2],drinkers:+v[3],paid:+v[4]}})});
+$('r').textContent=R.households.map(function(h){return h.name+': share '+m(h.share)}).join('\n')+'\n\n'+(R.payments?R.payments.map(function(p){return p.from+' pays '+p.to+' '+m(p.amount)}).join('\n')||'All settled.':'Paid so far adds up to '+m(R.paid)+', but the total is '+m(R.total)+'.'+($('rule').value==='own'?' Leave out what was spent on alcohol.':' Check who paid what.'))}catch(e){ok=false;$('r').textContent=e.message}$('copy').disabled=!ok}
+document.addEventListener('input',draw);$('add').onclick=function(){row([String.fromCharCode(65+B.rows.length%26),2,0,0,0]);draw()};
+$('copy').onclick=function(){var sel=function(){var r=document.createRange();r.selectNodeContents($('r'));var z=getSelection();z.removeAllRanges();z.addRange(r);$('s').textContent='The text is selected. Copy it yourself.'};try{navigator.clipboard.writeText($('r').textContent).then(function(){$('s').textContent='Copied.'},sel)}catch(e){sel()}};draw();
+</script></body></html>
